@@ -1,0 +1,116 @@
+.tasks-view, .completed-view { container-type: inline-size; }
+.task-board, .completion-board { padding-block: var(--gap) .5rem; }
+.task-toolbar, .search-box, .sort-select, .toolbar-button, .list-toolbar-caption,
+.list-toolbar-caption span, .task-row-title, .task-deadline span, .task-actions,
+.completed-actions, .completed-card-top, .completion-summary, .completion-hint, .completed-dates span {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+}
+.task-toolbar { flex-wrap: wrap; gap: .875rem; }
+.search-box, .sort-select, .toolbar-button {
+  background: var(--fill-2);
+  padding-inline: .75rem;
+  border-radius: .75rem;
+  color: var(--label-2);
+  font-size: .875rem;
+  min-height: calc(var(--hit) + .4rem);
+}
+.search-box { flex: 1 1 14rem; }
+.search-box input, .sort-select select { padding-inline: 0; color: var(--label); }
+.search-box input:focus, .sort-select select:focus { outline: none; }
+:is(.search-box, .sort-select):focus-within { outline: 2px solid var(--accent-text); }
+.search-box input::-webkit-search-cancel-button { display: none; }
+.search-box button { display: grid; place-items: center; }
+.sort-select select { width: auto; }
+.toolbar-button:hover, .has-filter, .clear-filters, .list-toolbar-caption button { color: var(--accent-text); }
+.filter-drawer { display: none; }
+.filter-drawer.open { display: flex; gap: .875rem; margin-top: 1rem; flex-wrap: wrap; align-items: end; }
+.filter-drawer label, .lookup-panel .field { flex: 1 1 11rem; }
+.filter-drawer label, .list-toolbar-caption, .task-list-head {
+  font-size: var(--caption);
+  color: var(--label-2);
+}
+.filter-drawer select { margin-top: .35rem; color: var(--label); }
+.list-toolbar-caption { justify-content: space-between; margin-block: .875rem; }
+.task-list-head, .task-row {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1.4fr 1fr 8rem 4.25rem max(9rem, calc(4 * var(--hit)));
+  align-items: center;
+  padding-block: .9rem;
+}
+.task-list-head { padding-top: .375rem; }
+.task-list-head > :last-child { text-align: right; }
+.task-row, .completed-card { border-top: 1px solid var(--line); }
+.task-row-title { gap: .8rem; }
+.task-row-muted .task-row-title { color: var(--label-2); }
+.task-deadline, .task-course { font-size: .875rem; }
+.task-deadline small { color: inherit; }
+.task-actions { justify-content: end; gap: 0; flex-wrap: wrap; }
+.lookup-panel {
+  display: flex;
+  gap: .875rem;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-bottom: var(--gap);
+  padding-block: var(--gap);
+}
+.lookup-icon, .lookup-copy { align-self: center; }
+.lookup-icon { color: var(--accent-text); }
+.lookup-error { flex-basis: 100%; }
+.completion-summary { gap: 1rem; margin-bottom: var(--gap); }
+.completion-summary p, .completion-hint, .completed-dates, .completed-card-course > span {
+  font-size: var(--caption);
+  color: var(--label-2);
+}
+.completion-icon { color: var(--success); width: 3.25rem; height: 3.25rem; }
+.completion-stat { margin-left: auto; text-align: right; }
+.completion-stat strong { font-size: 1.25rem; }
+.completion-board .task-toolbar { margin-bottom: 1.25rem; }
+.completed-card {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  align-items: center;
+  gap: .75rem;
+  padding-block: 1rem;
+}
+.completed-card-top { gap: .875rem; }
+.completed-card-course { display: grid; }
+.completed-actions { grid-column: 1 / -1; gap: 1.5rem; justify-content: end; flex-wrap: wrap; }
+.completed-dates { display: grid; gap: .35rem; }
+@container (max-width: 55rem) {
+  .task-list-head { display: none; }
+  .task-row, .completed-card { grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
+  .task-status, .completed-dates { grid-column: 2; grid-row: 1; text-align: right; }
+  .task-course, .completed-card-course { grid-column: 1 / -1; }
+  .task-actions { grid-column: 2; }
+  .task-toolbar .search-box { flex-basis: 100%; }
+}
+@container (max-width: 35rem) {
+  .task-toolbar { gap: .625rem; }
+  .task-toolbar .toolbar-segment { width: 100%; }
+  .sort-select { flex: auto; }
+  .sort-select select { flex: 1; }
+  .task-row { gap: .5rem; }
+  .task-deadline, .task-actions, .completed-dates { grid-column: 1 / -1; grid-row: auto; }
+  .task-deadline { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .task-actions { justify-content: space-between; }
+  .task-actions svg { width: 1.125rem; height: 1.125rem; }
+  .completed-card { grid-template-columns: minmax(0, 1fr); }
+  .completed-actions { justify-content: space-between; gap: .375rem; }
+  .completion-summary { flex-wrap: wrap; }
+  .completion-icon { display: none; }
+  .completion-summary h2 { font-size: 1rem; }
+}
+
+@container (max-width: 25rem) {
+  .task-toolbar .toolbar-segment button { flex: 1 1 0; padding-inline: .2rem; }
+}
+@container (max-width: 12rem) {
+  .task-toolbar .toolbar-segment { flex-direction: column; }
+  .task-row { grid-template-columns: minmax(0, 1fr); }
+  .task-status { grid-column: 1; grid-row: auto; text-align: left; }
+  .task-row-title, .completed-card-top { flex-wrap: wrap; }
+  .task-row-title > div, .completed-card-top > div { flex: 1 1 6rem; }
+}

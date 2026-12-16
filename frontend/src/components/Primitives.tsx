@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, LoaderCircle, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, LoaderCircle, X } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export type Tone = "neutral" | "success" | "warning" | "danger" | "accent";
@@ -28,6 +28,7 @@ export function Button({
 
 export function IconButton({
   label,
+  className = "",
   children,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -35,7 +36,7 @@ export function IconButton({
   children: ReactNode;
 }) {
   return (
-    <button className="icon-button" aria-label={label} title={label} {...props}>
+    <button className={`icon-button ${className}`} aria-label={label} title={label} {...props}>
       {children}
     </button>
   );
@@ -150,7 +151,7 @@ export function Toast({
       ) : kind === "error" ? (
         <AlertCircle size={18} />
       ) : (
-        <LoaderCircle size={18} className={kind === "info" ? "spin" : ""} />
+        <Info size={18} />
       )}
       <span>{message}</span>
       <IconButton label="关闭提示" onClick={onClose}>

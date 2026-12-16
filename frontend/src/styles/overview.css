@@ -1,0 +1,106 @@
+.overview { display: grid; gap: var(--gap); container-type: inline-size; }
+.summary {
+  --sky: #e8f2ff;
+  background: linear-gradient(110deg, var(--sky) 42%, #a6d2ff);
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.375rem;
+  padding: 1.6rem 2rem;
+  overflow: hidden;
+}
+.summary::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(48%, 27rem);
+  z-index: -1;
+  background: url("../assets/flight.svg?inline") no-repeat right bottom / contain;
+  mask-image: linear-gradient(90deg, transparent, black 36%);
+}
+.greeting, .summary dt, .summary dl { display: flex; align-items: center; }
+.greeting { gap: 1rem; }
+.greeting h2 { font-size: 1.875rem; letter-spacing: -.035em; }
+.greeting time, .summary dt { font-size: .875rem; color: var(--label-2); }
+.summary dl { margin-top: 1.5rem; width: 55%; justify-content: space-between; }
+.summary dl > div { display: flex; flex-direction: column-reverse; gap: .2rem; }
+.summary dd { font-size: 1.875rem; font-weight: 600; line-height: 1.2; }
+.summary dt { gap: .375rem; }
+.summary dt svg { color: var(--accent-text); }
+.summary dl > div:nth-child(2) svg { color: var(--warning); }
+.summary dl > div:nth-child(3) svg { color: var(--success); }
+.summary dl > div:nth-child(4) svg { color: var(--purple); }
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr);
+  gap: var(--gap);
+}
+.overview-grid .surface { display: flex; flex-direction: column; padding-bottom: .375rem; }
+.overview-grid .empty-state { flex: 1; }
+.preview, .platform-row, .reminder-preview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+  gap: .875rem;
+  min-height: 4.15rem;
+  padding-block: .7rem;
+  width: 100%;
+}
+.preview { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.preview + .preview, .platform-row + .platform-row { border-top: 1px solid var(--line); }
+.preview-time { text-align: right; font-size: .875rem; }
+.preview-time small { color: inherit; }
+.preview > svg, .reminder-preview > svg { color: var(--label-2); }
+.platform-row { flex: 1; }
+.connect { display: flex; align-items: center; color: var(--accent-text); font-size: .875rem; gap: .2rem; }
+.reminder-preview { padding-block: 1rem; }
+:is(.preview, .platform-row, .reminder-preview):hover strong { color: var(--accent-text); }
+@media (prefers-color-scheme: dark) {
+  .summary { --sky: #1f304a; background: linear-gradient(110deg, var(--sky) 42%, #264e84); }
+  .summary::before { filter: brightness(.8) saturate(.85); }
+}
+@container (max-width: 51rem) {
+  .summary { padding: 1.4rem; }
+  .summary dl { width: 64%; }
+  .summary::before { width: 41%; }
+  .summary dt { font-size: var(--caption); }
+  .preview { gap: .55rem; }
+}
+@container (max-width: 45rem) {
+  .overview-grid { grid-template-columns: minmax(0, 1fr); }
+  .summary { background: var(--sky); }
+  .summary::before {
+    inset: 0 0 auto auto;
+    width: 50%;
+    height: 6.25rem;
+    mask-image: linear-gradient(90deg, transparent, black 32%), linear-gradient(0deg, transparent, black 40%);
+    mask-composite: intersect;
+  }
+  .greeting { display: block; width: 50%; }
+  .greeting h2 { font-size: 1.5rem; }
+  .summary dl { width: 100%; margin-top: 1.35rem; }
+  .summary dd { font-size: 1.5rem; }
+}
+@container (max-width: 30rem) {
+  .summary { padding: 1.125rem .875rem; }
+  .summary::before { width: 55%; background-size: auto 100%; background-position: 60% center; }
+  .summary dl > div { align-items: center; }
+  .summary dt { font-size: .75rem; }
+  .summary dt svg, .preview > svg { display: none; }
+  .preview { grid-template-columns: auto minmax(0, 1fr); }
+  .preview-time { grid-column: 2; display: flex; align-items: center; gap: .6rem; font-size: var(--caption); text-align: left; }
+  .preview-time small { margin: 0; }
+}
+@container (max-width: 18rem) {
+  .summary dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .platform-row { grid-template-columns: auto 1fr; }
+  .platform-row > :last-child { grid-column: 2; }
+}
+
+@container (max-width: 15rem) {
+  .summary::before { display: none; }
+  .greeting { width: 100%; }
+  .summary dl { gap: .75rem; text-align: center; }
+  .preview { grid-template-columns: 1fr; }
+  .preview-time { grid-column: 1; flex-wrap: wrap; }
+}

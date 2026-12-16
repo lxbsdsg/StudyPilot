@@ -51,6 +51,7 @@ describe("format helpers", () => {
     expect(deadlineTone("2026-11-16T08:59")).toBe("danger");
     expect(deadlineTone("2026-11-17T09:00")).toBe("warning");
     expect(deadlineTone("2026-11-30T09:00")).toBe("neutral");
+    expect(deadlineDescription("2026-11-16T08:59")).toContain("已逾期");
     expect(deadlineDescription(null)).toBe("无截止时间");
     vi.useRealTimers();
   });
@@ -102,6 +103,13 @@ describe("task filtering and sorting", () => {
     expect(
       filterAndSortTasks(tasks, { status: "all", query: "期末" }).map((item) => item.id),
     ).toEqual(["no-deadline"]);
+  });
+
+  it("matches a translated source label and its stored identifier", () => {
+    const lookup = task({ source: "essay-lookup" });
+    for (const query of ["作文号查询", "essay-lookup"]) {
+      expect(filterAndSortTasks([lookup], { status: "pending", query })).toEqual([lookup]);
+    }
   });
 
   it("sorts deadlines first, then tasks without deadlines", () => {

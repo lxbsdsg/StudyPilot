@@ -31,6 +31,19 @@
 
 ## 运行
 
+新版界面由 Tauri 桌面版和 Rust 浏览器版共用，支持跟随系统切换深浅色。桌面开发可直接运行
+`run_tauri.bat`。首次使用 Rust 浏览器版时先构建前端，再运行 `run_rust.bat`。
+
+```bat
+npm --prefix frontend ci
+npm run frontend:build
+run_rust.bat
+```
+
+旧版 Python 浏览器入口仍使用 `studypilot/web`。请勿让多个版本同时读写同一个数据库。
+
+### Python 浏览器版
+
 双击 `run.bat`。脚本会创建 `.venv`、安装依赖、启动服务并打开浏览器。
 
 默认地址：
@@ -39,17 +52,13 @@
 http://127.0.0.1:17890/
 ```
 
-Rust 渐进式重构版本：
-
-```bat
-run_rust.bat
-```
+### Rust 浏览器版
 
 Rust 核心已覆盖本地 API、SQLite 数据、账号凭据、提醒、任务状态，以及批改网适配器；
 浏览器兼容模式使用 React 前端与 Axum 服务。U校园、WELearn 和学习通仍由旧 Python
 适配器提供。
 
-Tauri 桌面版：
+### Tauri 桌面版
 
 ```bat
 run_tauri.bat
@@ -59,7 +68,7 @@ run_tauri.bat
 后台提醒继续运行。开发构建需要 Rust、Node.js、WebView2 和 Windows 构建工具。
 迁移状态与尚未完成的真实账号验证见 [`docs/modernization.md`](docs/modernization.md)。
 
-桌面窗口模式：
+### Python 桌面窗口模式
 
 ```bat
 run_desktop.bat
@@ -127,4 +136,3 @@ npm run desktop:dev
 ## 免责声明
 
 本项目仅用于个人学习任务管理与提醒。请遵守各平台服务条款和所在学校规定。批改网、U校园、WELearn、学习通的具体可用性可能因平台改版或风控而变化。
-

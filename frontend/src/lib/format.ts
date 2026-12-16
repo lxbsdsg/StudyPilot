@@ -1,4 +1,4 @@
-import type { PlatformId, RepeatRule, Task } from "../types";
+import type { RepeatRule, Task } from "../types";
 
 export function parseLocalDate(value?: string | null): Date | null {
   if (!value) return null;
@@ -40,8 +40,9 @@ export function deadlineTone(value?: string | null) {
 export function deadlineDescription(value?: string | null) {
   const date = parseLocalDate(value);
   if (!date) return "无截止时间";
-  const hours = Math.ceil((date.getTime() - Date.now()) / 3_600_000);
-  if (hours < 0) return `已逾期 ${Math.abs(hours)} 小时`;
+  const remaining = date.getTime() - Date.now();
+  const hours = Math.ceil(Math.abs(remaining) / 3_600_000);
+  if (remaining < 0) return `已逾期 ${hours} 小时`;
   if (hours < 24) return `剩余 ${hours} 小时`;
   return `剩余 ${Math.ceil(hours / 24)} 天`;
 }
@@ -50,12 +51,6 @@ export function accountName(
   account: { label?: string; display_name?: string; username?: string } | undefined,
 ) {
   return account?.label || account?.display_name || account?.username || "未知账号";
-}
-
-export function platformTone(platform: PlatformId) {
-  return { pigai: "pigai", unipus: "unipus", welearn: "welearn", chaoxing: "chaoxing" }[
-    platform
-  ];
 }
 
 export const repeatRuleLabels: Record<RepeatRule, string> = {
@@ -92,6 +87,27 @@ export function compareTasks(a: Task, b: Task) {
   return a.deadline.localeCompare(b.deadline);
 }
 
+const sourceNames: Record<string, string> = {
+  "task-list": "任务列表",
+  "essay-lookup": "作文号查询",
+  "wait-complete": "待完成作文",
+  "own-work": "我的作文",
+  unit: "单元练习",
+  course: "课程",
+  resource: "课程资源",
+  homework: "作业",
+};
+
+export function taskSource(task: Task) {
+  return task.detail || sourceNames[task.source] || task.source || "学习任务";
+}
+
+export function matchesTask(task: Task, query: string) {
+  if (!query) return true;
+  return [task.title, task.course_name, taskSource(task), task.source]
+    .join(" ").toLowerCase().includes(query);
+}
+
 export type TaskFilter = "pending" | "all" | "ignored";
 export type TaskSortMode = "deadline" | "updated" | "title";
 
@@ -110,13 +126,7 @@ export function filterAndSortTasks(
     .filter((task) => (filters.status === "all" ? true : task.status === filters.status))
     .filter((task) => !filters.platform || task.platform === filters.platform)
     .filter((task) => !filters.accountId || task.account_id === filters.accountId)
-    .filter(
-      (task) =>
-        !normalized ||
-        `${task.title} ${task.course_name} ${task.detail} ${task.source}`
-          .toLowerCase()
-          .includes(normalized),
-    )
+    .filter((task) => matchesTask(task, normalized))
     .sort((left, right) => {
       if (filters.sort === "title") return left.title.localeCompare(right.title, "zh-CN");
       if (filters.sort === "updated") {

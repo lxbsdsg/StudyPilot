@@ -1,0 +1,40 @@
+.reminders-view, .reminder-board { container-type: inline-size; }
+.reminder-layout {
+  display: grid;
+  grid-template-columns: minmax(17rem, .6fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.reminder-form { padding-bottom: var(--gap); }
+.reminder-tip, .reminder-actions, .reminder-time span, .task-reminder-summary {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.reminder-tip { font-size: var(--caption); color: var(--label-2); margin-top: 1rem; }
+.reminder-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: .75rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
+.reminder-row-icon { color: var(--purple); }
+.reminder-row.disabled, .disabled .reminder-row-icon { color: var(--label-2); }
+.reminder-time { font-size: .875rem; }
+.reminder-time .tag { font-size: var(--caption); margin-top: .2rem; }
+.task-reminder-summary { flex-wrap: wrap; }
+.task-reminder-summary .tag { margin-left: auto; }
+.reminder-mode button { flex: 1; }
+@container (max-width: 48rem) {
+  .reminder-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 32rem) {
+  .reminder-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem; }
+  .reminder-time { grid-column: 2 / -1; display: flex; gap: .5rem; flex-wrap: wrap; }
+  .reminder-actions { grid-column: 3; grid-row: 1; gap: 0; }
+}
+@container (max-width: 20rem) {
+  .reminder-actions { grid-column: 2 / -1; grid-row: auto; justify-content: end; }
+}

@@ -1,0 +1,131 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
+  padding: 0 .875rem;
+  z-index: 2;
+}
+.brand {
+  display: flex;
+  gap: .625rem;
+  align-items: center;
+  min-height: 5.75rem;
+  padding-inline: .625rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -.045em;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(150deg, #55abff, #075ce9);
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: .75rem;
+  box-shadow: inset 0 1px 2px #fff8, 0 3px 7px #1f61c82e;
+}
+.sidebar nav { display: grid; gap: .375rem; }
+.sidebar button, .local-status {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .7rem .875rem;
+  text-align: left;
+  border-radius: .75rem;
+}
+.sidebar button svg { color: var(--accent-text); }
+.sidebar button:hover { background: var(--bg-grouped); }
+.sidebar button[aria-current] {
+  background: var(--accent-fill);
+  color: white;
+  font-weight: 600;
+}
+.sidebar button[aria-current] svg, .sidebar button[aria-current] .count { color: inherit; }
+.count { margin-left: auto; color: var(--label-2); font-size: var(--caption); }
+.local-status {
+  margin-top: auto;
+  padding: 2rem .6rem 1.5rem;
+  font-size: .875rem;
+}
+.local-status svg { color: var(--label-2); }
+.local-status small { font-size: .75rem; }
+.short-label { display: none; }
+.topbar, .view-content {
+  width: min(100%, 83rem);
+  margin: auto;
+  padding-inline: var(--pad);
+}
+.topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 5.75rem;
+  padding-block: .75rem;
+}
+.topbar h1 { margin-right: auto; }
+.sidebar-toggle { margin-left: -.5rem; }
+.topbar .button { min-height: max(var(--hit), 2.375rem); border-radius: 2rem; }
+.sync { color: var(--label); background: var(--bg-cell); box-shadow: var(--shadow); }
+.refreshing-line { position: absolute; bottom: .4rem; height: 2px; width: 3rem; background: var(--accent-text); }
+.view-content { padding-bottom: 2rem; }
+@media (min-width: 55.001rem) {
+  .app-shell.compact { grid-template-columns: 4.75rem minmax(0, 1fr); }
+  .compact .sidebar :is(.local-status, .count, .wide-label) { display: none; }
+  .compact .sidebar button, .compact .brand { justify-content: center; }
+  .compact .brand { font-size: 0; gap: 0; padding: 0; }
+}
+@media (max-width: 55rem) {
+  :root { --nav-height: calc(4.75rem + env(safe-area-inset-bottom)); }
+  .app-shell { display: block; }
+  .sidebar .brand, .local-status, .sidebar-toggle, .wide-label, .count { display: none; }
+  .short-label { display: block; }
+  .sidebar {
+    position: fixed;
+    inset: auto 0 0;
+    height: auto;
+    padding: .375rem max(env(safe-area-inset-right), .5rem) calc(env(safe-area-inset-bottom) + .375rem) max(env(safe-area-inset-left), .5rem);
+    background: var(--bg-cell);
+    border: none;
+    border-top: 1px solid var(--line);
+  }
+  .sidebar nav { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .15rem; }
+  .sidebar button {
+    justify-content: center;
+    gap: .2rem;
+    flex-direction: column;
+    padding: .375rem 0;
+    font-size: min(.75rem, 5vw);
+    min-width: 44px;
+    color: var(--label-2);
+  }
+  .sidebar button[aria-current] { color: var(--accent-text); background: var(--tint); }
+  .sidebar button svg { color: inherit; }
+  main { padding: env(safe-area-inset-top) env(safe-area-inset-right) var(--nav-height) env(safe-area-inset-left); }
+  .topbar { min-height: 4.75rem; gap: .55rem; flex-wrap: wrap; }
+  .topbar .button { padding-inline: .85rem; }
+  .topbar .sync { padding: 0; }
+  .sync span { display: none; }
+  .topbar h1 { overflow-wrap: normal; }
+  html { scroll-padding-bottom: var(--nav-height); }
+}
+@media (max-width: 55rem) and (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+  .sidebar {
+    background: color-mix(in srgb, var(--bg-cell) 92%, transparent);
+    backdrop-filter: blur(20px);
+  }
+}
+@media (max-width: 23rem) {
+  .topbar .button { font-size: .8125rem; }
+  .topbar h1 { font-size: 1.1875rem; }
+}
