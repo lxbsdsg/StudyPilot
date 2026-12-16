@@ -181,7 +181,7 @@ impl StudyPilotBackend {
         let reminders = self.store.list_reminders()?;
         let pending = tasks
             .iter()
-            .filter(|task| task["status"] != "completed")
+            .filter(|task| task["status"] == "pending")
             .collect::<Vec<_>>();
         let now = Local::now().naive_local();
         let horizon = now + Duration::days(3);

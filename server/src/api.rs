@@ -588,6 +588,15 @@ mod tests {
 
         let task_id =
             crate::storage::create_test_task(&store, account_id, "1", "第一号 作文").unwrap();
+        store.update_task_status(&task_id, "ignored").unwrap();
+        let request = Request::builder()
+            .uri("/api/dashboard")
+            .body(Body::empty())
+            .unwrap();
+        let dashboard = body(app.clone().oneshot(request).await.unwrap()).await;
+        assert_eq!(dashboard["pending"], 0);
+        assert_eq!(dashboard["next_tasks"], json!([]));
+
         let request = Request::builder()
             .method(Method::POST)
             .uri(format!("/api/tasks/{task_id}/status"))

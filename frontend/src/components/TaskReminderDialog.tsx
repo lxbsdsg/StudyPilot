@@ -88,6 +88,7 @@ export function TaskReminderDialog({
           <div className="toolbar-segment reminder-mode" role="group" aria-label="提醒方式">
             <button
               type="button"
+              aria-pressed={mode === "countdown"}
               className={mode === "countdown" ? "selected" : ""}
               onClick={() => setMode("countdown")}
               disabled={!hasDeadline}
@@ -96,6 +97,7 @@ export function TaskReminderDialog({
             </button>
             <button
               type="button"
+              aria-pressed={mode === "absolute"}
               className={mode === "absolute" ? "selected" : ""}
               onClick={() => setMode("absolute")}
             >
@@ -122,7 +124,7 @@ export function TaskReminderDialog({
               />
             </Field>
           )}
-          {error && <p className="form-error">{error}</p>}
+          {error && <p className="form-error" role="alert">{error}</p>}
         </div>
         <footer className="modal-actions">
           <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>

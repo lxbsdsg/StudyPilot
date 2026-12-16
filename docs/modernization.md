@@ -38,6 +38,21 @@ main window is hidden. It does not launch a second local service against the
 database. The legacy Python and new Rust processes must not be used to write the
 same database simultaneously.
 
+## Module boundaries
+
+- `frontend/src/App.tsx` coordinates navigation and dialogs. Views compose
+  components and keep local filters. Account, task and reminder operations live in
+  `hooks/` and use the existing HTTP/IPC functions in `api.ts`. After a write,
+  invalidate the active workspace query once to refresh all dependent views.
+- `frontend/src/styles.css` defines import order. Put shared colors, sizing and
+  accessibility preferences in `styles/theme.css`, common controls in
+  `styles/controls.css` and layout in the shell or corresponding page stylesheet.
+- `server/src/storage.rs` owns the connection and shared lock. Its private
+  modules implement methods on the same `StoreInner`. Schema and backup changes
+  belong in `storage/migrations.rs`. Both full account refresh and cache-only
+  refresh call the same snapshot writer inside the caller's transaction.
+  Individual essay lookups share its task upsert and use a distinct source fallback.
+
 ## Acceptance gates
 
 - Legacy credentials, sessions, tasks, completion history, and reminders survive

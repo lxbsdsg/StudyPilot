@@ -1,23 +1,10 @@
-import {
-  BellRing,
-  CalendarClock,
-  Clock3,
-  Pause,
-  Play,
-  Repeat2,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { BellRing, Clock3, Pause, Play, Trash2 } from "lucide-react";
+import { useState } from "react";
 import type { Reminder, RepeatRule, WorkspaceData } from "../types";
-import {
-  accountName,
-  formatDateTime,
-  repeatRuleLabels,
-  toLocalInputValue,
-} from "../lib/format";
-import { Button, EmptyState, Field, IconButton, Tag } from "../components/Primitives";
-import { platformLabel } from "../components/AppShell";
+import { accountName, formatDateTime, repeatRuleLabels } from "../lib/format";
+import { EmptyState, IconButton, Tag } from "../components/Primitives";
+import { ReminderForm } from "../components/ReminderForm";
+import { platformLabel } from "../lib/platform";
 
 export function RemindersView({
   data,
@@ -36,41 +23,14 @@ export function RemindersView({
 
   return (
     <div className="reminders-view">
-      <section className="list-intro reminder-intro">
-        <div>
-          <span className="eyebrow">REMINDER PLAN</span>
-          <h2>把准备时间留在前面</h2>
-          <p>
-            {active.length
-              ? `${active.length} 个提醒正在运行，${linked} 个关联学习任务。`
-              : "为课程、作业或每周学习安排一个固定提醒。"}
-          </p>
-        </div>
-        <div className="reminder-metrics">
-          <div>
-            <BellRing size={17} />
-            <span>运行中</span>
-            <strong>{active.length}</strong>
-          </div>
-          <div>
-            <Repeat2 size={17} />
-            <span>重复计划</span>
-            <strong>{routine}</strong>
-          </div>
-        </div>
-      </section>
-
+      <p className="list-intro">
+        {active.length} 个已启用 · {linked} 个关联任务 · {routine} 个重复提醒
+      </p>
       <div className="reminder-layout">
         <ReminderForm onCreate={onCreate} />
         <section className="surface reminder-board">
           <header className="section-header">
-            <div>
-              <span className="section-kicker">SCHEDULE</span>
-              <h3>提醒计划</h3>
-            </div>
-            <Tag tone={active.length ? "success" : "neutral"}>
-              {active.length} 个已启用
-            </Tag>
+            <h3>全部提醒</h3>
           </header>
           {data.reminders.length ? (
             <div className="reminder-list">
@@ -89,110 +49,12 @@ export function RemindersView({
             <EmptyState
               icon={<BellRing size={29} />}
               title="还没有提醒计划"
-              description="用左侧表单指定提醒内容与时间，到点后会在本机通知你。"
+              description="填写提醒内容和时间，创建后会在这里显示。"
             />
           )}
         </section>
       </div>
     </div>
-  );
-}
-
-function ReminderForm({
-  onCreate,
-}: {
-  onCreate: (input: { title: string; remind_at: string; repeat_rule: RepeatRule }) => Promise<void>;
-}) {
-  const [title, setTitle] = useState("");
-  const [time, setTime] = useState(() => toLocalInputValue());
-  const [repeat, setRepeat] = useState<RepeatRule>("once");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!time) setTime(toLocalInputValue());
-  }, [time]);
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError("");
-    if (!title.trim()) {
-      setError("请填写提醒内容");
-      return;
-    }
-    if (!time) {
-      setError("请选择提醒时间");
-      return;
-    }
-    setBusy(true);
-    try {
-      await onCreate({ title: title.trim(), remind_at: time, repeat_rule: repeat });
-      setTitle("");
-      setTime(toLocalInputValue());
-      setRepeat("once");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "提醒创建失败");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <section className="surface reminder-form">
-      <header className="section-header">
-        <div>
-          <span className="section-kicker">NEW REMINDER</span>
-          <h3>安排新提醒</h3>
-        </div>
-        <span className="section-note">
-          <Sparkles size={15} />
-          本机通知
-        </span>
-      </header>
-      <form className="form-stack" onSubmit={submit}>
-        <Field label="提醒内容">
-          <input
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="例如：复习 Unit 3 的听力练习"
-            required
-          />
-        </Field>
-        <Field label="提醒时间">
-          <input
-            type="datetime-local"
-            value={time}
-            onChange={(event) => setTime(event.target.value)}
-            required
-          />
-        </Field>
-        <Field label="重复方式">
-          <select
-            value={repeat}
-            onChange={(event) => setRepeat(event.target.value as RepeatRule)}
-          >
-            {(Object.keys(repeatRuleLabels) as RepeatRule[]).map((rule) => (
-              <option key={rule} value={rule}>
-                {repeatRuleLabels[rule]}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Button
-          type="submit"
-          variant="primary"
-          icon={<BellRing size={16} />}
-          disabled={busy}
-        >
-          {busy ? "正在创建…" : "创建提醒"}
-        </Button>
-        {error && <p className="form-error">{error}</p>}
-      </form>
-      <p className="reminder-tip">
-        <CalendarClock size={16} />
-        想在作业截止前提醒，可以从任务列表打开任务提醒。
-      </p>
-    </section>
   );
 }
 
@@ -233,13 +95,13 @@ function ReminderRow({
           {formatDateTime(reminder.remind_at)}
         </span>
         <Tag tone={reminder.enabled ? "accent" : "neutral"}>
-          {repeatRuleLabels[reminder.repeat_rule]}
+          {reminder.enabled ? repeatRuleLabels[reminder.repeat_rule] : "已停用"}
         </Tag>
       </div>
       <div className="reminder-actions">
         <IconButton
           label={reminder.enabled ? "停用提醒" : "启用提醒"}
-          disabled={toggleBusy}
+          disabled={toggleBusy || deleteBusy}
           onClick={async () => {
             setToggleBusy(true);
             try {
@@ -254,7 +116,7 @@ function ReminderRow({
         <IconButton
           label="删除提醒"
           className="danger-icon"
-          disabled={deleteBusy}
+          disabled={toggleBusy || deleteBusy}
           onClick={async () => {
             setDeleteBusy(true);
             try {

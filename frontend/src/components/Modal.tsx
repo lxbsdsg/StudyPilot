@@ -1,46 +1,42 @@
 import { X } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { IconButton } from "./Primitives";
 
 export function Modal({
-  title,
-  description,
-  children,
-  onClose,
+  title, description, children, onClose,
 }: {
   title: string;
   description?: string;
   children: ReactNode;
   onClose: () => void;
 }) {
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  }, []);
 
   return (
-    <div
-      className="modal-backdrop"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.currentTarget === event.target) onClose();
+    <dialog ref={dialog} className="modal" aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
       }}
-    >
-      <section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}>
+      <div>
         <header className="modal-header">
           <div>
-            <h2 id="modal-title">{title}</h2>
+            <h2 id={titleId}>{title}</h2>
             {description && <p>{description}</p>}
           </div>
-          <IconButton label="关闭" onClick={onClose}>
-            <X size={19} />
-          </IconButton>
+          <IconButton label="关闭" onClick={onClose}><X size={19} /></IconButton>
         </header>
         {children}
-      </section>
-    </div>
+      </div>
+    </dialog>
   );
 }

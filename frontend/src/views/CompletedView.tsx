@@ -1,26 +1,24 @@
+import { PlatformIcon } from "../components/PlatformIcon";
+import { SearchBox } from "../components/SearchBox";
 import {
   CalendarCheck2,
   CheckCircle2,
   Clock3,
   ExternalLink,
   RotateCcw,
-  Search,
-  X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { CompletedTask, WorkspaceData } from "../types";
 import {
   accountName,
+  matchesTask,
+  taskSource,
   deadlineTone,
   formatDateTime,
   formatTimestamp,
-  platformTone,
 } from "../lib/format";
-import { Button, EmptyState, Tag } from "../components/Primitives";
-import {
-  platformInitial,
-  platformLabel,
-} from "../components/AppShell";
+import { Button, EmptyState } from "../components/Primitives";
+import { platformLabel } from "../lib/platform";
 
 export function CompletedView({
   data,
@@ -34,13 +32,7 @@ export function CompletedView({
   const [query, setQuery] = useState("");
   const completed = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return data.completed.filter(
-      (task) =>
-        !normalized ||
-        `${task.title} ${task.course_name} ${task.detail} ${task.source}`
-          .toLowerCase()
-          .includes(normalized),
-    );
+    return data.completed.filter((task) => matchesTask(task, normalized));
   }, [data.completed, query]);
   return (
     <div className="completed-view">
@@ -49,14 +41,8 @@ export function CompletedView({
           <CalendarCheck2 size={27} />
         </span>
         <div>
-          <span className="eyebrow">LAST 7 DAYS</span>
-          <h2>{data.completed.length} 项学习任务已完成</h2>
-          <p>
-            完成记录会保留七天。
-            {data.completed.length
-              ? "继续按自己的节奏推进，每一步都算数。"
-              : "完成一项学习任务后，它会出现在这里。"}
-          </p>
+          <h2>{data.completed.length} 项任务已完成</h2>
+          <p>仅保留最近七天的完成记录。</p>
         </div>
         <div className="completion-stat">
           <strong>{data.dashboard.pending}</strong>
@@ -65,21 +51,7 @@ export function CompletedView({
       </section>
       <section className="surface completion-board">
         <div className="task-toolbar">
-          <div className="search-box completion-search">
-            <Search size={17} />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="搜索已完成任务"
-              aria-label="搜索已完成任务"
-            />
-            {query && (
-              <button aria-label="清除搜索" onClick={() => setQuery("")}>
-                <X size={15} />
-              </button>
-            )}
-          </div>
+          <SearchBox label="搜索已完成任务" value={query} onChange={setQuery} />
           <span className="completion-hint">
             <CheckCircle2 size={15} />
             完成记录可恢复为待完成
@@ -129,21 +101,18 @@ function CompletedCard({
   return (
     <article className="completed-card">
       <div className="completed-card-top">
-        <span className={`platform-icon compact platform-${platformTone(task.platform)}`}>
-          {platformInitial(task.platform, data.platforms)}
-        </span>
+        <PlatformIcon id={task.platform} label={platformLabel(task.platform, data.platforms)} />
         <div>
           <strong>{task.title}</strong>
           <small>
             {platformLabel(task.platform, data.platforms)} · {accountName(account)}
           </small>
         </div>
-        <Tag tone="success">已完成</Tag>
       </div>
       <div className="completed-card-course">
         <span>课程 / 来源</span>
         <strong>{task.course_name || "未分类"}</strong>
-        <small>{task.detail || task.source}</small>
+        <small>{taskSource(task)}</small>
       </div>
       <div className="completed-dates">
         <span>

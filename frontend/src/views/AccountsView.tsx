@@ -1,105 +1,28 @@
-import {
-  CloudCog,
-  Eye,
-  EyeOff,
-  KeyRound,
-  Plus,
-  RefreshCw,
-  ShieldCheck,
-  Trash2,
-  UserRoundPlus,
-  Wifi,
-} from "lucide-react";
-import { useEffect, useState } from "react";
-import type { Account, AccountInput, Platform, PlatformId, WorkspaceData } from "../types";
-import { accountName, formatTimestamp, platformTone } from "../lib/format";
-import {
-  Button,
-  EmptyState,
-  Field,
-  IconButton,
-  StatusMark,
-  Tag,
-} from "../components/Primitives";
-import { platformInitial, platformLabel } from "../components/AppShell";
-
-export interface AccountFormValue {
-  platform: PlatformId;
-  username: string;
-  password: string;
-  label: string;
-}
-
-const platformNotes: Record<PlatformId, string> = {
-  unipus: "输入 U校园登录账号与密码，用于读取课程和学习资源。",
-  welearn: "登录流程与学校 SSO 有关，请使用平时登录 WELearn 的账号。",
-  chaoxing: "使用学习通手机号或学号登录，课程与作业会汇总到任务列表。",
-  pigai: "登录后可同步提交中的作文，也可通过作文号直接查询。",
-};
+import { PlatformIcon } from "../components/PlatformIcon";
+import { Plus, RefreshCw, ShieldCheck, Trash2, UserRoundPlus, Wifi } from "lucide-react";
+import { useState } from "react";
+import type { Account, Platform, WorkspaceData } from "../types";
+import { accountName, formatTimestamp } from "../lib/format";
+import { Button, EmptyState, IconButton, StatusMark, Tag } from "../components/Primitives";
+import { platformLabel } from "../lib/platform";
 
 export function AccountsView({
-  data,
-  formOpen,
-  onFormOpenChange,
-  onAdd,
-  onRefresh,
-  onRefreshAll,
-  onDelete,
-  syncing,
-  pendingAccountId,
+  data, onAdd, onRefresh, onDelete, syncing, pendingAccountId,
 }: {
   data: WorkspaceData;
-  formOpen: boolean;
-  onFormOpenChange: (open: boolean) => void;
-  onAdd: (input: AccountInput) => Promise<void>;
+  onAdd: () => void;
   onRefresh: (account: Account) => Promise<void>;
-  onRefreshAll: () => void;
   onDelete: (account: Account) => Promise<void>;
   syncing: boolean;
   pendingAccountId: string | null;
 }) {
   return (
     <div className="accounts-view">
-      <section className="list-intro account-intro">
-        <div>
-          <span className="eyebrow">CONNECTIONS</span>
-          <h2>连接你的学习平台</h2>
-          <p>
-            已连接 {data.accounts.length} 个账号。登录凭据加密保存在本机，数据只用于汇总学习任务。
-          </p>
-        </div>
-        <div className="intro-actions">
-          <Button
-            variant="secondary"
-            icon={<RefreshCw size={16} className={syncing ? "spin" : ""} />}
-            onClick={onRefreshAll}
-            disabled={syncing || data.accounts.length === 0}
-          >
-            同步全部
-          </Button>
-          <Button
-            variant="primary"
-            icon={<Plus size={16} />}
-            onClick={() => onFormOpenChange(!formOpen)}
-          >
-            添加账号
-          </Button>
-        </div>
-      </section>
-
-      {formOpen && (
-        <AccountForm
-          platforms={data.platforms}
-          onAdd={onAdd}
-          onCancel={() => onFormOpenChange(false)}
-        />
-      )}
-
+      <p className="list-intro">已添加 {data.accounts.length} 个账号。登录凭据加密保存在本机。</p>
       <section className="surface accounts-board">
         <header className="section-header">
           <div>
-            <span className="section-kicker">ACCOUNT STATUS</span>
-            <h3>已连接的账号</h3>
+            <h3>学习账号</h3>
           </div>
           {data.accounts.length > 0 && (
             <span className="section-note">
@@ -117,6 +40,7 @@ export function AccountsView({
                 platforms={data.platforms}
                 onRefresh={() => onRefresh(account)}
                 onDelete={() => onDelete(account)}
+                busy={syncing || !!pendingAccountId}
                 refreshing={pendingAccountId === account.id || syncing}
               />
             ))}
@@ -128,10 +52,10 @@ export function AccountsView({
             description="添加一个平台账号后，课程、作业和截止时间会汇总到这里。"
             action={
               <Button
-                variant="primary"
+                variant="secondary"
                 size="small"
                 icon={<Plus size={15} />}
-                onClick={() => onFormOpenChange(true)}
+                onClick={onAdd}
               >
                 添加第一个账号
               </Button>
@@ -143,173 +67,26 @@ export function AccountsView({
   );
 }
 
-function AccountForm({
-  platforms,
-  onAdd,
-  onCancel,
-}: {
-  platforms: Platform[];
-  onAdd: (input: AccountInput) => Promise<void>;
-  onCancel: () => void;
-}) {
-  const initialPlatform = platforms[0]?.id ?? "unipus";
-  const [platform, setPlatform] = useState<PlatformId>(initialPlatform);
-  const selectedPlatform = platforms.find((item) => item.id === platform);
-  const [label, setLabel] = useState("");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!platforms.some((item) => item.id === platform) && platforms[0]) {
-      setPlatform(platforms[0].id);
-    }
-  }, [platform, platforms]);
-
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError("");
-    if (!username.trim() || !password) {
-      setError("请填写登录账号和密码");
-      return;
-    }
-    setBusy(true);
-    try {
-      await onAdd({
-        platform,
-        username: username.trim(),
-        password,
-        label: label.trim(),
-      });
-      setUsername("");
-      setPassword("");
-      setLabel("");
-      onCancel();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "账号添加失败");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <section className="surface account-form">
-      <header className="section-header">
-        <div>
-          <span className="section-kicker">NEW CONNECTION</span>
-          <h3>添加学习账号</h3>
-        </div>
-        <span className="security-note">
-          <ShieldCheck size={15} />
-          凭据仅保存在本机
-        </span>
-      </header>
-      <div className="platform-picker" role="group" aria-label="选择学习平台">
-        {platforms.map((item) => (
-          <button
-            type="button"
-            key={item.id}
-            className={`platform-choice ${platform === item.id ? "selected" : ""}`}
-            onClick={() => setPlatform(item.id)}
-            aria-pressed={platform === item.id}
-          >
-            <span className={`platform-symbol platform-${item.id}`}>
-              {platformInitial(item.id, platforms)}
-            </span>
-            <span>
-              <strong>{item.label}</strong>
-              <small>{platformLabel(item.id, platforms)}</small>
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="platform-note">
-        <CloudCog size={18} />
-        <div>
-          <p>{platformNotes[platform]}</p>
-          {selectedPlatform?.execution_mode === "python-compatibility" && (
-            <small>兼容模式：由 Rust 托管 Python 抓取，结果经校验后统一写入本地数据库。</small>
-          )}
-        </div>
-      </div>
-      <form className="account-form-grid" onSubmit={submit}>
-        <Field label="账号备注" hint="可选，方便区分多个账号">
-          <input
-            value={label}
-            onChange={(event) => setLabel(event.target.value)}
-            placeholder="例如：主账号"
-            autoComplete="off"
-          />
-        </Field>
-        <Field label="登录账号">
-          <input
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            placeholder="手机号、学号或用户名"
-            autoComplete="username"
-            required
-          />
-        </Field>
-        <Field label="登录密码">
-          <div className="password-input">
-            <input
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="请输入平台密码"
-              autoComplete="current-password"
-              required
-            />
-            <IconButton
-              type="button"
-              label={showPassword ? "隐藏密码" : "显示密码"}
-              onClick={() => setShowPassword(!showPassword)}
-            >
-              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-            </IconButton>
-          </div>
-        </Field>
-        <div className="account-form-actions">
-          <Button type="button" variant="secondary" onClick={onCancel} disabled={busy}>
-            取消
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            icon={<KeyRound size={16} />}
-            disabled={busy}
-          >
-            {busy ? "正在连接并同步…" : "添加并同步"}
-          </Button>
-        </div>
-        {error && <p className="form-error account-form-error">{error}</p>}
-      </form>
-    </section>
-  );
-}
-
 function AccountRow({
   account,
   platforms,
   onRefresh,
   onDelete,
   refreshing,
+  busy,
 }: {
   account: Account;
   platforms: Platform[];
   onRefresh: () => Promise<void>;
   onDelete: () => Promise<void>;
   refreshing: boolean;
+  busy: boolean;
 }) {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const executionMode = platforms.find((item) => item.id === account.platform)?.execution_mode;
   return (
     <article className="account-row">
-      <div className={`platform-icon platform-${platformTone(account.platform)}`}>
-        {platformInitial(account.platform, platforms)}
-      </div>
+      <PlatformIcon id={account.platform} label={platformLabel(account.platform, platforms)} />
       <div className="account-main">
         <div className="account-name-line">
           <strong>{accountName(account)}</strong>
@@ -336,13 +113,13 @@ function AccountRow({
         </div>
       )}
       <div className="account-actions">
-        <IconButton label="同步此账号" onClick={onRefresh} disabled={refreshing}>
+        <IconButton label="同步此账号" onClick={onRefresh} disabled={busy}>
           <RefreshCw size={17} className={refreshing ? "spin" : ""} />
         </IconButton>
         <IconButton
           label="删除账号"
           className="danger-icon"
-          disabled={deleteBusy}
+          disabled={busy || deleteBusy}
           onClick={async () => {
             setDeleteBusy(true);
             try {
